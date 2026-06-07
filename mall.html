@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SANFU - 积分商城</title>
+<style>
+/* 继承基础风格 */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft YaHei", sans-serif; }
+body { background: linear-gradient(180deg, #020617 0%, #081122 50%, #030712 100%); color: white; overflow-x: hidden; min-height: 100vh; }
+#bg { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; }
+
+.nav { position: fixed; top: 0; left: 0; width: 100%; height: 80px; display: flex; justify-content: space-between; align-items: center; padding: 0 60px; backdrop-filter: blur(20px); background: rgba(255,255,255,.03); border-bottom: 1px solid rgba(255,255,255,.08); z-index: 999; }
+.logo { font-size: 28px; font-weight: bold; letter-spacing: 4px; color: #7dd3fc; }
+.menu button { background: none; border: 1px solid rgba(255,255,255,.15); color: white; cursor: pointer; font-size: 15px; padding: 10px 20px; border-radius: 20px; transition: .3s; }
+.menu button:hover { background: rgba(255,255,255,.1); color: #38bdf8; }
+
+.container { padding: 120px 8% 50px; max-width: 1400px; margin: 0 auto; }
+
+.mall-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.mall-header h1 { font-size: 42px; }
+.points-display { font-size: 24px; color: #7dd3fc; background: rgba(125,211,252,0.1); padding: 10px 25px; border-radius: 30px; border: 1px solid rgba(125,211,252,0.3); box-shadow: 0 0 15px rgba(125,211,252,0.2); }
+.points-num { font-weight: bold; font-size: 32px; transition: 0.5s; }
+
+/* 商品网格 */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+
+/* 商品卡片特效 */
+.item-card { background: rgba(255,255,255,.03); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,.08); border-radius: 25px; overflow: hidden; transition: .4s; position: relative; }
+.item-card:hover { transform: translateY(-10px); border-color: #8b5cf6; box-shadow: 0 15px 30px rgba(139,92,246,.2); }
+
+/* 纯CSS模拟商品图 */
+.item-img { height: 200px; display: flex; justify-content: center; align-items: center; font-size: 70px; background: linear-gradient(135deg, rgba(14,165,233,.2), rgba(139,92,246,.2)); position: relative; overflow: hidden; }
+.item-img::after { content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transform: skewX(-20deg); transition: 0.5s; }
+.item-card:hover .item-img::after { left: 150%; }
+
+.item-info { padding: 25px; }
+.item-info h3 { font-size: 20px; margin-bottom: 10px; }
+.item-price { color: #c084fc; font-size: 18px; font-weight: bold; margin-bottom: 20px; display: flex; align-items: center; gap: 5px; }
+
+.btn-buy { width: 100%; padding: 15px; border: none; border-radius: 15px; background: linear-gradient(90deg, #0ea5e9, #8b5cf6); color: white; font-size: 16px; font-weight: bold; cursor: pointer; transition: .3s; }
+.btn-buy:hover { filter: brightness(1.2); letter-spacing: 2px; }
+.btn-buy:active { transform: scale(0.95); }
+.btn-buy.disabled { background: #555; color: #888; cursor: not-allowed; letter-spacing: normal; filter: none; }
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="nav">
+    <div class="logo">SANFU MALL</div>
+    <div class="menu">
+        <button onclick="window.location.href='home.html'">返回主页</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="mall-header">
+        <div>
+            <h1>数字积分兑换舱</h1>
+            <p style="color: rgba(255,255,255,.5); margin-top: 10px;">REWARD YOUR LIFESTYLE</p >
+        </div>
+        <div class="points-display">
+            ✨ 我的积分: <span class="points-num" id="myPoints">2680</span>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="item-card">
+            <div class="item-img">🎟️</div>
+            <div class="item-info">
+                <h3>50元 全场通用券</h3>
+                <div class="item-price"><span>⚡</span> 500 积分</div>
+                <button class="btn-buy" onclick="redeem(this, 500)">立即兑换</button>
+            </div>
+        </div>
+
+        <div class="item-card">
+            <div class="item-img">🛍️</div>
+            <div class="item-info">
+                <h3>未来感镭射托特包</h3>
+                <div class="item-price"><span>⚡</span> 1200 积分</div>
+                <button class="btn-buy" onclick="redeem(this, 1200)">立即兑换</button>
+            </div>
+        </div>
+
+        <div class="item-card">
+            <div class="item-img">🎁</div>
+            <div class="item-info">
+                <h3>SANFU 盲盒特辑</h3>
+                <div class="item-price"><span>⚡</span> 800 积分</div>
+                <button class="btn-buy" onclick="redeem(this, 800)">立即兑换</button>
+            </div>
+        </div>
+
+        <div class="item-card">
+            <div class="item-img">🎧</div>
+            <div class="item-info">
+                <h3>赛博机能风挂饰</h3>
+                <div class="item-price"><span>⚡</span> 300 积分</div>
+                <button class="btn-buy" onclick="redeem(this, 300)">立即兑换</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 星空背景
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+let stars=[];
+for(let i=0;i<300;i++){ stars.push({ x:Math.random()*canvas.width, y:Math.random()*canvas.height, r:Math.random()*2, s:Math.random()*0.5 }); }
+function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    stars.forEach(star=>{
+        star.y+=star.s;
+        if(star.y>canvas.height){ star.y=0; star.x=Math.random()*canvas.width; }
+        ctx.beginPath(); ctx.arc(star.x,star.y,star.r,0,Math.PI*2); ctx.fillStyle="rgba(255,255,255,.8)"; ctx.fill();
+    });
+    requestAnimationFrame(draw);
+}
+draw();
+
+// 兑换交互逻辑
+let currentPoints = 2680;
+const pointsEl = document.getElementById('myPoints');
+
+function redeem(btn, cost) {
+    if (btn.classList.contains('disabled')) return;
+    
+    if (currentPoints >= cost) {
+        // 积分足够，执行扣除
+        currentPoints -= cost;
+        
+        // 数字跳动特效
+        pointsEl.style.transform = "scale(1.5)";
+        pointsEl.style.color = "#f43f5e"; // 变红提示扣除
+        pointsEl.innerText = currentPoints;
+        
+        setTimeout(() => {
+            pointsEl.style.transform = "scale(1)";
+            pointsEl.style.color = "#7dd3fc"; // 恢复蓝色
+        }, 300);
+
+        // 按钮状态改变
+        btn.innerText = "兑换成功 ✓";
+        btn.classList.add('disabled');
+    } else {
+        // 积分不足震动提示
+        btn.innerText = "积分不足！";
+        btn.style.transform = "translateX(-10px)";
+        setTimeout(() => btn.style.transform = "translateX(10px)", 50);
+        setTimeout(() => btn.style.transform = "translateX(-10px)", 100);
+        setTimeout(() => btn.style.transform = "translateX(0)", 150);
+        setTimeout(() => btn.innerText = "立即兑换", 1500);
+    }
+}
+</script>
+</body>
+</html>

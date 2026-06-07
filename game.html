@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SANFU RUN</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:"Microsoft YaHei";
+}
+
+body{
+overflow:hidden;
+background:#0f172a;
+}
+
+canvas{
+display:block;
+background:linear-gradient(#0ea5e9,#1e293b);
+}
+
+#score{
+position:fixed;
+top:20px;
+left:20px;
+color:white;
+font-size:26px;
+font-weight:bold;
+display:none;
+z-index:100;
+}
+
+.popup{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.8);
+display:flex;
+justify-content:center;
+align-items:center;
+z-index:9999;
+}
+
+#guide2{
+display:none;
+}
+
+#gameOver{
+display:none;
+}
+
+.box{
+width:500px;
+max-width:90%;
+background:white;
+padding:35px;
+border-radius:20px;
+text-align:center;
+}
+
+.box h2{
+margin-bottom:20px;
+color:#111827;
+}
+
+.box p{
+line-height:1.8;
+margin-bottom:20px;
+color:#374151;
+}
+
+button{
+padding:14px 28px;
+border:none;
+border-radius:40px;
+background:#38bdf8;
+color:white;
+font-size:18px;
+cursor:pointer;
+margin:5px;
+}
+
+button:hover{
+opacity:.9;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="score">
+得分：0
+</div>
+
+<!-- 第一个说明框 -->
+
+<div id="guide1" class="popup">
+
+<div class="box">
+
+<h2>游戏玩法</h2>
+
+<p>
+
+你将控制 SANFU 字母角色前进。<br>
+
+按【空格键】进行跳跃。<br>
+
+躲避沿途出现的字母障碍物。<br>
+
+坚持越久得分越高。
+
+</p >
+
+<button onclick="nextGuide()">
+
+我知道了
+
+</button>
+
+</div>
+
+</div>
+
+<!-- 第二个说明框 -->
+
+<div id="guide2" class="popup">
+
+<div class="box">
+
+<h2>新品解锁说明</h2>
+
+<p>
+
+任意方式结束游戏<br>
+
+即可解锁 SANFU 新品推荐。<br>
+
+游戏结束后可直接查看新品。
+
+</p >
+
+<button onclick="startGame()">
+
+开始探索
+
+</button>
+
+</div>
+
+</div>
+
+<!-- 游戏结束 -->
+
+<div id="gameOver" class="popup">
+
+<div class="box">
+
+<h2>
+
+🎉 恭喜解锁新品
+
+</h2>
+
+<p id="finalScore">
+
+最终得分：0
+
+</p >
+
+<p>
+
+游戏虽已结束，<br>
+
+但你已成功解锁 SANFU 新品。
+
+</p >
+
+<button onclick="openSanfu()">
+
+查看新品
+
+</button>
+
+<button onclick="restartGame()">
+
+重新开始
+
+</button>
+
+<button onclick="backHome()">
+
+返回首页
+
+</button>
+
+</div>
+
+</div>
+
+<canvas id="game"></canvas>
+
+<script>
+
+const canvas =
+document.getElementById("game");
+
+const ctx =
+canvas.getContext("2d");
+
+canvas.width =
+window.innerWidth;
+
+canvas.height =
+window.innerHeight;
+
+const ground =
+canvas.height - 120;
+
+let score = 0;
+
+let gameRunning = false;
+
+let obstacles = [];
+
+const player = {
+
+x:120,
+y:ground-70,
+
+w:70,
+h:70,
+
+vy:0,
+
+jumping:false
+
+};
+
+function nextGuide(){
+
+document.getElementById(
+"guide1"
+).style.display="none";
+
+document.getElementById(
+"guide2"
+).style.display="flex";
+
+}
+
+function startGame(){
+
+document.getElementById(
+"guide2"
+).style.display="none";
+
+document.getElementById(
+"score"
+).style.display="block";
+
+score=0;
+
+obstacles=[];
+
+player.x=120;
+player.y=ground-player.h;
+player.vy=0;
+player.jumping=false;
+
+gameRunning=true;
+
+requestAnimationFrame(
+gameLoop
+);
+
+}
+
+document.addEventListener(
+"keydown",
+function(e){
+
+if(
+e.code==="Space" &&
+!player.jumping &&
+gameRunning
+){
+
+player.vy=-18;
+
+player.jumping=true;
+
+}
+
+if(e.key==="Escape"){
+
+window.location.href=
+"home.html";
+
+}
+
+}
+);
+
+function createObstacle(){
+
+obstacles.push({
+
+x:canvas.width,
+
+y:ground-60,
+
+w:60,
+
+h:60,
+
+letter:["A","N","F","U"]
+[Math.floor(Math.random()*4)]
+
+});
+
+}
+
+setInterval(()=>{
+
+if(gameRunning){
+
+createObstacle();
+
+}
+
+},2200);
+
+function gameOver(){
+
+gameRunning=false;
+
+document.getElementById(
+"finalScore"
+).innerHTML=
+
+"最终得分："+score;
+
+document.getElementById(
+"gameOver"
+).style.display="flex";
+
+}
+
+function update(){
+
+player.vy += 0.9;
+
+player.y += player.vy;
+
+if(player.y >= ground-player.h){
+
+player.y =
+ground-player.h;
+
+player.vy = 0;
+
+player.jumping=false;
+
+}
+
+for(let i=0;i<obstacles.length;i++){
+
+let o=obstacles[i];
+
+o.x -= 5;
+
+if(
+
+player.x < o.x+o.w &&
+
+player.x+player.w > o.x &&
+
+player.y < o.y+o.h &&
+
+player.y+player.h > o.y
+
+){
+
+gameOver();
+
+return;
+
+}
+
+}
+
+obstacles =
+obstacles.filter(
+o=>o.x>-100
+);
+
+score++;
+
+document.getElementById(
+"score"
+).innerHTML=
+"得分："+score;
+
+}
+
+function drawBackground(){
+
+ctx.fillStyle="#334155";
+
+ctx.fillRect(
+0,
+ground,
+canvas.width,
+200
+);
+
+for(let i=0;i<120;i++){
+
+ctx.fillStyle="white";
+
+ctx.fillRect(
+
+(i*113)%canvas.width,
+
+(i*71)%canvas.height,
+
+2,
+2
+
+);
+
+}
+
+}
+
+function drawPlayer(){
+
+ctx.fillStyle="#38bdf8";
+
+ctx.fillRect(
+
+player.x,
+player.y,
+player.w,
+player.h
+
+);
+
+ctx.fillStyle="white";
+
+ctx.font="bold 42px Arial";
+
+ctx.fillText(
+
+"S",
+
+player.x+22,
+
+player.y+48
+
+);
+
+}
+
+function drawObstacles(){
+
+for(let i=0;i<obstacles.length;i++){
+
+let o=obstacles[i];
+
+ctx.fillStyle="#8b5cf6";
+
+ctx.fillRect(
+
+o.x,
+o.y,
+o.w,
+o.h
+
+);
+
+ctx.fillStyle="white";
+
+ctx.font="bold 32px Arial";
+
+ctx.fillText(
+
+o.letter,
+
+o.x+18,
+
+o.y+40
+
+);
+
+}
+
+}
+
+function gameLoop(){
+
+if(!gameRunning){
+
+return;
+
+}
+
+ctx.clearRect(
+0,
+0,
+canvas.width,
+canvas.height
+);
+
+drawBackground();
+
+update();
+
+drawPlayer();
+
+drawObstacles();
+
+requestAnimationFrame(
+gameLoop
+);
+
+}
+
+function restartGame(){
+
+document.getElementById(
+"gameOver"
+).style.display="none";
+
+startGame();
+
+}
+
+function backHome(){
+
+window.location.href=
+"home.html";
+
+}
+
+function openSanfu(){
+
+window.open(
+"https://m.sanfu.com",
+"_blank"
+);
+
+}
+
+window.addEventListener(
+"resize",
+()=>{
+
+canvas.width=
+window.innerWidth;
+
+canvas.height=
+window.innerHeight;
+
+}
+);
+
+</script>
+
+</body>
+</html>

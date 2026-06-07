@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>三福 | 发现穿搭之旅</title>
+<style>
+  body { background-color: #FFF0F5; font-family: 'Microsoft YaHei', sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 20px 0; color: #333; touch-action: none; }
+  .brand-header { text-align: center; margin-bottom: 10px; }
+  .brand-header h1 { color: #FF1493; margin: 0; font-size: 24px; }
+  .stats { display: flex; justify-content: space-around; width: 300px; margin-bottom: 15px; font-weight: bold; color: #FF69B4; background: white; padding: 10px; border-radius: 8px; }
+  canvas { background-color: #FFFFFF; border: 4px solid #FF1493; border-radius: 12px; }
+  
+  /* 弹窗通用样式 */
+  .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 200; }
+  .modal-content { background: #FFF; padding: 30px; border-radius: 20px; text-align: center; border: 4px solid #FF1493; width: 80%; max-width: 300px; }
+  .modal-content h2 { color: #FF1493; margin-top: 0; }
+  .btn { display: block; width: 100%; padding: 12px; margin-top: 20px; background-color: #FF1493; color: white; border: none; border-radius: 25px; font-weight: bold; cursor: pointer; }
+  .btn-outline { background: white; color: #FF1493; border: 2px solid #FF1493; margin-top: 10px; }
+  
+  .controls { margin-top: 20px; display: grid; grid-template-columns: 60px 60px 60px; grid-template-rows: 60px 60px; gap: 10px; }
+  .ctrl-btn { background: #FFB6C1; color: white; border: none; border-radius: 50%; font-size: 20px; box-shadow: 0 4px 0 #FF69B4; }
+</style>
+</head>
+<body>
+
+<div class="brand-header">
+  <h1>SANFU 三福</h1>
+</div>
+<div class="stats">
+  <div id="scoreDisplay">收集单品: 0</div>
+  <div id="outfitDisplay">已解锁: 0 套</div>
+</div>
+
+<canvas id="gameCanvas" width="300" height="300"></canvas>
+
+<div class="controls">
+  <button class="ctrl-btn" style="grid-column:2; grid-row:1;" onclick="changeDirectionCode(38)">↑</button>
+  <button class="ctrl-btn" style="grid-column:1; grid-row:2;" onclick="changeDirectionCode(37)">←</button>
+  <button class="ctrl-btn" style="grid-column:2; grid-row:2;" onclick="changeDirectionCode(40)">↓</button>
+  <button class="ctrl-btn" style="grid-column:3; grid-row:2;" onclick="changeDirectionCode(39)">→</button>
+</div>
+
+<!-- 启动弹窗 1: 玩法引导 -->
+<div id="introModal1" class="overlay">
+  <div class="modal-content">
+    <h2>欢迎来到三福</h2>
+    <p>操控你的小蛇收集潮流单品！<br><br>你可以使用键盘 <b>WASD</b> 或 <b>方向键</b> 进行移动。</p >
+    <button class="btn" onclick="showIntro2()">我知道了</button>
+  </div>
+</div>
+
+<!-- 启动弹窗 2: 特色介绍 -->
+<div id="introModal2" class="overlay" style="display:none;">
+  <div class="modal-content">
+    <h2>探索三福新品</h2>
+    <p>这是你的时尚任务：<br>每吃掉 <b>5 个</b> 潮流单品，就能积累解锁 <b>1 套</b> 专属穿搭！<br><br>准备好开始探索了吗？</p >
+    <button class="btn" onclick="startGame()">开始探索</button>
+  </div>
+</div>
+
+<!-- 结束弹窗 -->
+<div id="gameOverModal" class="overlay" style="display:none;">
+  <div class="modal-content">
+    <h2>游戏结束</h2>
+    <p>成功解锁 <span id="finalOutfitCount">0</span> 套穿搭！</p >
+    <button class="btn" onclick="window.location.href='http://m.sanfu.com'">查看新品</button>
+    <button class="btn btn-outline" onclick="location.reload()">重新开始</button>
+    <button class="btn btn-outline" onclick="window.location.href='hom.html'">返回首页</button>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  let snake = [{x: 140, y: 140}], dx = 20, dy = 0, score = 0, outfits = 0, gameInterval;
+  
+  // 监听键盘事件 (包含WASD和箭头)
+  document.addEventListener("keydown", (e) => {
+    const keyMap = { 37: 37, 38: 38, 39: 39, 40: 40, 65: 37, 87: 38, 68: 39, 83: 40 };
+    if (keyMap[e.keyCode]) changeDirectionCode(keyMap[e.keyCode]);
+  });
+
+  function showIntro2() {
+    document.getElementById('introModal1').style.display = 'none';
+    document.getElementById('introModal2').style.display = 'flex';
+  }
+
+  function startGame() {
+    document.getElementById('introModal2').style.display = 'none';
+    createFood();
+    gameInterval = setInterval(main, 150);
+  }
+
+  function main() {
+    if (hasGameEnded()) {
+      document.getElementById("finalOutfitCount").innerText = outfits;
+      document.getElementById("gameOverModal").style.display = "flex";
+      clearInterval(gameInterval);
+      return;
+    }
+    
+    // 清除画布
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 300, 300);
+    
+    // 移动与绘制
+    const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+    snake.unshift(head);
+    
+    // 吃食物逻辑
+    if (head.x === foodX && head.y === foodY) {
+      score++;
+      outfits = Math.floor(score / 5);
+      document.getElementById("scoreDisplay").innerText = `收集单品: ${score}`;
+      document.getElementById("outfitDisplay").innerText = `已解锁: ${outfits} 套`;
+      createFood();
+    } else {
+      snake.pop();
+    }
+
+    // 绘制蛇
+    ctx.fillStyle = "#FF1493";
+    snake.forEach(p => ctx.fillRect(p.x, p.y, 18, 18));
+    // 绘制食物
+    ctx.font = "20px Arial";
+    ctx.fillText("🛍️", foodX, foodY + 18);
+  }
+
+  function createFood() {
+    foodX = Math.floor(Math.random() * 15) * 20;
+    foodY = Math.floor(Math.random() * 15) * 20;
+  }
+
+  function changeDirectionCode(kc) {
+    if(kc === 37 && dx !== 20) { dx = -20; dy = 0; }
+    if(kc === 38 && dy !== 20) { dx = 0; dy = -20; }
+    if(kc === 39 && dx !== -20) { dx = 20; dy = 0; }
+    if(kc === 40 && dy !== -20) { dx = 0; dy = 20; }
+  }
+
+  function hasGameEnded() {
+    return snake[0].x < 0 || snake[0].x >= 300 || snake[0].y < 0 || snake[0].y >= 300;
+  }
+</script>
+</body>
+</html>

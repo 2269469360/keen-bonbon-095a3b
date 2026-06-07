@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SANFU - 门店探索</title>
+<style>
+/* 继承原版的基础设定 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Microsoft YaHei", sans-serif;
+}
+
+body {
+    background: linear-gradient(180deg, #020617 0%, #081122 50%, #030712 100%);
+    color: white;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+/* 星空背景 */
+#bg {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+/* 顶部导航 */
+.nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 60px;
+    backdrop-filter: blur(20px);
+    background: rgba(255,255,255,.03);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    z-index: 999;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    color: #7dd3fc;
+}
+
+.menu button {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+    transition: .3s;
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,.15);
+}
+
+.menu button:hover {
+    background: rgba(255,255,255,.1);
+    color: #38bdf8;
+}
+
+/* 主体布局 */
+.container {
+    padding: 120px 8% 50px;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.title-box {
+    margin-bottom: 40px;
+}
+
+.title-box h1 {
+    font-size: 42px;
+    background: linear-gradient(90deg, #ffffff, #7dd3fc, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+}
+
+.title-box p {
+    color: rgba(255,255,255,.6);
+    font-size: 16px;
+}
+
+/* 左右分栏 */
+.locator-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 30px;
+}
+
+/* 门店列表区域 */
+.store-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: 600px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+/* 自定义滚动条 */
+.store-list::-webkit-scrollbar { width: 6px; }
+.store-list::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); border-radius: 10px; }
+.store-list::-webkit-scrollbar-thumb { background: rgba(125,211,252,0.3); border-radius: 10px; }
+
+.store-card {
+    background: rgba(255,255,255,.05);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 20px;
+    padding: 25px;
+    transition: .4s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.store-card:hover, .store-card.active {
+    transform: translateX(10px);
+    border-color: #7dd3fc;
+    box-shadow: 0 10px 30px rgba(14,165,233,.15);
+    background: rgba(14, 165, 233, 0.1);
+}
+
+.store-card h3 { font-size: 20px; margin-bottom: 10px; color: #fff; }
+.store-card p { color: rgba(255,255,255,.7); font-size: 14px; margin-bottom: 8px; line-height: 1.5; }
+.distance {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    font-weight: bold;
+    color: #c084fc;
+    font-size: 18px;
+}
+.btn-nav {
+    margin-top: 15px;
+    padding: 8px 20px;
+    background: linear-gradient(90deg, #0ea5e9, #8b5cf6);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: .3s;
+}
+.btn-nav:hover { filter: brightness(1.2); }
+
+/* 雷达虚拟地图区域 */
+.radar-map {
+    position: relative;
+    background: rgba(255,255,255,.02);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 25px;
+    height: 600px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(10px);
+}
+
+/* 科技感网格 */
+.grid-bg {
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background-image: 
+        linear-gradient(rgba(125,211,252,.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125,211,252,.1) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: center center;
+}
+
+/* 雷达扫描动画 */
+.radar-sweep {
+    position: absolute;
+    width: 800px;
+    height: 800px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 70%, rgba(14, 165, 233, 0.4) 100%);
+    animation: spin 4s linear infinite;
+    border: 1px solid rgba(125,211,252,.2);
+}
+
+/* 雷达同心圆 */
+.circle-1, .circle-2, .circle-3 {
+    position: absolute;
+    border: 1px dashed rgba(125,211,252,.2);
+    border-radius: 50%;
+}
+.circle-1 { width: 200px; height: 200px; }
+.circle-2 { width: 400px; height: 400px; }
+.circle-3 { width: 600px; height: 600px; }
+
+@keyframes spin { 100% { transform: rotate(360deg); } }
+
+/* 坐标点样式 */
+.dot {
+    position: absolute;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: .4s;
+    cursor: pointer;
+}
+
+/* 用户当前位置点 */
+.user-location {
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    box-shadow: 0 0 20px 5px #7dd3fc;
+    z-index: 10;
+}
+.user-location::after {
+    content: '';
+    position: absolute;
+    top: -10px; left: -10px; right: -10px; bottom: -10px;
+    border: 2px solid #7dd3fc;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+/* 门店坐标点 */
+.store-dot {
+    width: 14px;
+    height: 14px;
+    background: #c084fc;
+    box-shadow: 0 0 15px #c084fc;
+    z-index: 5;
+}
+.store-dot.active {
+    width: 24px;
+    height: 24px;
+    background: #f472b6;
+    box-shadow: 0 0 30px #f472b6;
+    z-index: 20;
+}
+
+.store-dot::before {
+    content: attr(data-name);
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    font-size: 12px;
+    white-space: nowrap;
+    background: rgba(0,0,0,0.6);
+    padding: 2px 8px;
+    border-radius: 4px;
+    opacity: 0.7;
+    transition: 0.3s;
+}
+.store-dot.active::before { opacity: 1; color: #f472b6; font-weight: bold; top: -30px; }
+
+@keyframes pulse {
+    0% { transform: scale(0.5); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+}
+
+/* 响应式适配 */
+@media (max-width: 900px) {
+    .locator-grid { grid-template-columns: 1fr; }
+    .radar-map { height: 400px; }
+    .nav { padding: 0 20px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="nav">
+    <div class="logo">SANFU STORE</div>
+    <div class="menu">
+        <button onclick="window.location.href='home.html'">返回主页</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="title-box">
+        <h1>附近门店侦测</h1>
+        <p>SANFU DIGITAL RADAR / 实时定位周边的潮流空间</p >
+    </div>
+
+    <div class="locator-grid">
+        <div class="store-list" id="storeList">
+            <div class="store-card" onclick="highlightStore(1, this)">
+                <div class="distance">0.8 km</div>
+                <h3>三福时尚 (中央广场旗舰店)</h3>
+                <p>📍 营业时间：10:00 - 22:00</p >
+                <p>🗺️ 地址：市中心中央大街88号星光购物中心1F</p >
+                <button class="btn-nav">全息导航</button>
+            </div>
+
+            <div class="store-card" onclick="highlightStore(2, this)">
+                <div class="distance">2.4 km</div>
+                <h3>三福时尚 (未来城概念店)</h3>
+                <p>📍 营业时间：10:00 - 22:30</p >
+                <p>🗺️ 地址：高新区科技路未来城生活广场2F</p >
+                <button class="btn-nav">全息导航</button>
+            </div>
+
+            <div class="store-card" onclick="highlightStore(3, this)">
+                <div class="distance">4.1 km</div>
+                <h3>三福时尚 (大学城体验店)</h3>
+                <p>📍 营业时间：09:30 - 23:00</p >
+                <p>🗺️ 地址：大学城学府路星梦街区底商A区</p >
+                <button class="btn-nav">全息导航</button>
+            </div>
+            
+            <div class="store-card" onclick="highlightStore(4, this)">
+                <div class="distance">6.5 km</div>
+                <h3>三福时尚 (万达广场店)</h3>
+                <p>📍 营业时间：10:00 - 22:00</p >
+                <p>🗺️ 地址：万达广场3号门步行街2楼</p >
+                <button class="btn-nav">全息导航</button>
+            </div>
+        </div>
+
+        <div class="radar-map">
+            <div class="grid-bg"></div>
+            <div class="radar-sweep"></div>
+            <div class="circle-1"></div>
+            <div class="circle-2"></div>
+            <div class="circle-3"></div>
+            
+            <div class="dot user-location" style="top: 50%; left: 50%;"></div>
+            
+            <div class="dot store-dot" id="dot-1" data-name="中央广场旗舰店" style="top: 42%; left: 58%;"></div>
+            <div class="dot store-dot" id="dot-2" data-name="未来城概念店" style="top: 65%; left: 35%;"></div>
+            <div class="dot store-dot" id="dot-3" data-name="大学城体验店" style="top: 25%; left: 30%;"></div>
+            <div class="dot store-dot" id="dot-4" data-name="万达广场店" style="top: 70%; left: 75%;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 保留首页的星空背景动画逻辑
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = [];
+for (let i = 0; i < 300; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2,
+        s: Math.random() * 0.5
+    });
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(star => {
+        star.y += star.s;
+        if (star.y > canvas.height) {
+            star.y = 0;
+            star.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,.8)";
+        ctx.fill();
+    });
+    requestAnimationFrame(draw);
+}
+draw();
+
+// 窗口大小改变时重置画布
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+// 门店联动高亮逻辑
+function highlightStore(id, cardElement) {
+    // 1. 移除所有卡片的 active 状态
+    const cards = document.querySelectorAll('.store-card');
+    cards.forEach(card => card.classList.remove('active'));
+    
+    // 2. 移除所有地图坐标点的 active 状态
+    const dots = document.querySelectorAll('.store-dot');
+    dots.forEach(dot => dot.classList.remove('active'));
+    
+    // 3. 激活当前点击的卡片和对应的地图坐标
+    cardElement.classList.add('active');
+    document.getElementById('dot-' + id).classList.add('active');
+}
+</script>
+
+</body>
+</html>

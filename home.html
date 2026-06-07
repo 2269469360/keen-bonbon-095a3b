@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SANFU Home</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:"Microsoft YaHei",sans-serif;
+}
+
+body{
+
+background:
+linear-gradient(
+180deg,
+#020617 0%,
+#081122 50%,
+#030712 100%
+);
+
+color:white;
+
+overflow-x:hidden;
+
+}
+
+/* 星空背景 */
+
+#bg{
+
+position:fixed;
+
+left:0;
+
+top:0;
+
+width:100%;
+
+height:100%;
+
+z-index:-1;
+
+}
+
+/* 顶部导航 */
+
+.nav{
+
+position:fixed;
+
+top:0;
+
+left:0;
+
+width:100%;
+
+height:80px;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+padding:0 60px;
+
+backdrop-filter:blur(20px);
+
+background:rgba(255,255,255,.03);
+
+border-bottom:1px solid rgba(255,255,255,.08);
+
+z-index:999;
+
+}
+
+.logo{
+
+font-size:28px;
+
+font-weight:bold;
+
+letter-spacing:4px;
+
+color:#7dd3fc;
+
+}
+
+.menu{
+
+display:flex;
+
+gap:25px;
+
+}
+
+.menu button{
+
+background:none;
+
+border:none;
+
+color:white;
+
+cursor:pointer;
+
+font-size:15px;
+
+transition:.3s;
+
+}
+
+.menu button:hover{
+
+color:#38bdf8;
+
+}
+
+/* 首页Hero */
+
+.hero{
+
+height:100vh;
+
+display:flex;
+
+flex-direction:column;
+
+justify-content:center;
+
+align-items:center;
+
+text-align:center;
+
+}
+
+.hero h1{
+
+font-size:80px;
+
+font-weight:800;
+
+background:
+linear-gradient(
+90deg,
+#ffffff,
+#7dd3fc,
+#c084fc
+);
+
+-webkit-background-clip:text;
+
+-webkit-text-fill-color:transparent;
+
+}
+
+.hero p{
+
+margin-top:20px;
+
+font-size:22px;
+
+color:rgba(255,255,255,.7);
+
+}
+
+.hero-btns{
+
+margin-top:40px;
+
+display:flex;
+
+gap:20px;
+
+}
+
+.btn{
+
+padding:18px 40px;
+
+border-radius:50px;
+
+cursor:pointer;
+
+border:none;
+
+font-size:18px;
+
+transition:.4s;
+
+}
+
+.primary{
+
+background:
+linear-gradient(
+90deg,
+#0ea5e9,
+#8b5cf6
+);
+
+color:white;
+
+}
+
+.secondary{
+
+background:rgba(255,255,255,.08);
+
+color:white;
+
+backdrop-filter:blur(20px);
+
+border:1px solid rgba(255,255,255,.15);
+
+}
+
+.btn:hover{
+
+transform:translateY(-5px);
+
+}
+
+/* 通用区块 */
+
+.section{
+
+padding:100px 8%;
+
+}
+
+.title{
+
+font-size:42px;
+
+margin-bottom:50px;
+
+}
+
+/* 卡片 */
+
+.grid{
+
+display:grid;
+
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+
+gap:25px;
+
+}
+
+.card{
+
+background:rgba(255,255,255,.05);
+
+backdrop-filter:blur(15px);
+
+border:1px solid rgba(255,255,255,.08);
+
+border-radius:25px;
+
+padding:30px;
+
+transition:.4s;
+
+cursor:pointer;
+
+}
+
+.card:hover{
+
+transform:
+translateY(-10px)
+scale(1.03);
+
+box-shadow:
+0 20px 40px rgba(14,165,233,.15);
+
+}
+
+.card h3{
+
+margin-bottom:15px;
+
+font-size:24px;
+
+}
+
+.card p{
+
+color:rgba(255,255,255,.7);
+
+line-height:1.8;
+
+}
+
+/* 穿搭实验室 */
+
+.lab{
+
+display:flex;
+
+gap:30px;
+
+flex-wrap:wrap;
+
+}
+
+.lab-card{
+
+flex:1;
+
+min-width:320px;
+
+height:260px;
+
+border-radius:25px;
+
+padding:30px;
+
+background:
+linear-gradient(
+135deg,
+rgba(14,165,233,.15),
+rgba(139,92,246,.15)
+);
+
+border:1px solid rgba(255,255,255,.08);
+
+}
+
+/* 会员中心 */
+
+.member{
+
+display:grid;
+
+grid-template-columns:1fr 1fr;
+
+gap:30px;
+
+}
+
+.member-box{
+
+padding:35px;
+
+border-radius:25px;
+
+background:rgba(255,255,255,.05);
+
+backdrop-filter:blur(20px);
+
+}
+
+.points{
+
+font-size:60px;
+
+color:#7dd3fc;
+
+font-weight:bold;
+
+}
+
+/* 底部导航 */
+
+.bottom-nav{
+
+position:fixed;
+
+bottom:20px;
+
+left:50%;
+
+transform:translateX(-50%);
+
+width:700px;
+
+max-width:95%;
+
+height:75px;
+
+background:rgba(255,255,255,.08);
+
+backdrop-filter:blur(25px);
+
+border-radius:40px;
+
+display:flex;
+
+justify-content:space-around;
+
+align-items:center;
+
+border:1px solid rgba(255,255,255,.08);
+
+z-index:999;
+
+}
+
+.bottom-nav button{
+
+background:none;
+
+border:none;
+
+color:white;
+
+font-size:15px;
+
+cursor:pointer;
+
+}
+
+.bottom-nav button:hover{
+
+color:#38bdf8;
+
+}
+
+.footer{
+
+padding:80px;
+
+text-align:center;
+
+color:rgba(255,255,255,.4);
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- 顶部 -->
+
+<div class="nav">
+
+<div class="logo">
+
+SANFU
+
+</div>
+
+<div class="menu">
+
+<button onclick="scrollToSection('home')">首页</button>
+
+<button onclick="scrollToSection('category')">品类</button>
+
+<button onclick="scrollToSection('lab')">穿搭实验室</button>
+
+<button onclick="scrollToSection('member')">会员中心</button>
+
+</div>
+
+</div>
+
+<!-- Hero -->
+
+<section class="hero" id="home">
+
+<h1>
+
+生活新搭案
+
+</h1>
+
+<p>
+
+年轻人的潮流生活方式平台
+
+</p >
+
+<div class="hero-btns">
+
+<button class="btn primary"onclick="window.location.href='game.html'">
+
+探索新品
+
+</button>
+
+<button class="btn primary"onclick="window.location.href='game2.html'">
+
+发现穿搭
+
+</button>
+
+
+</div>
+
+</section>
+
+<!-- 品类浏览 -->
+
+<section class="section" id="category">
+
+<h2 class="title">
+
+品类浏览
+
+</h2>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>潮流服饰</h3>
+
+<p>
+
+男装、女装、联名系列
+
+</p >
+
+</div>
+
+<div class="card">
+
+<h3>美妆护理</h3>
+
+<p>
+
+彩妆、护肤、香氛
+
+</p >
+
+</div>
+
+<div class="card">
+
+<h3>家居生活</h3>
+
+<p>
+
+宿舍、收纳、家居用品
+
+</p >
+
+</div>
+
+<div class="card">
+
+<h3>潮玩文创</h3>
+
+<p>
+
+IP联名、盲盒、文具
+
+</p >
+
+</div>
+
+</div>
+
+</section>
+
+<!-- 穿搭实验室 -->
+
+<section class="section" id="lab">
+
+<h2 class="title">
+
+SANFU 穿搭实验室
+
+</h2>
+
+<div class="lab">
+
+<div class="lab-card">
+
+<h3>
+
+校园风搭配
+
+</h3>
+
+<br>
+
+<p>
+
+点击进入AI穿搭推荐
+
+</p >
+
+<br>
+
+<button class="btn primary"
+
+onclick="window.location.href='lab.html'">
+
+进入实验室
+
+</button>
+
+</div>
+
+<div class="lab-card">
+
+<h3>
+
+虚拟试妆
+
+</h3>
+
+<br>
+
+<p>
+
+在线体验妆容搭配
+
+</p >
+
+<br>
+
+<button class="btn primary"
+
+onclick="window.location.href='makeup.html'">
+
+立即体验
+
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- 好物榜单 -->
+
+<section class="section">
+
+<h2 class="title">
+
+本周好物榜
+
+</h2>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>
+
+TOP1 潮流卫衣
+
+</h3>
+
+<p>
+
+热度指数 98%
+
+</p >
+
+</div>
+
+<div class="card">
+
+<h3>
+
+TOP2 双肩背包
+
+</h3>
+
+<p>
+
+热度指数 95%
+
+</p >
+
+</div>
+
+<div class="card">
+
+<h3>
+
+TOP3 香氛礼盒
+
+</h3>
+
+<p>
+
+热度指数 92%
+
+</p >
+
+</div>
+
+</div>
+
+</section>
+
+<!-- 门店打卡 -->
+
+<section class="section">
+
+<h2 class="title">
+
+门店打卡
+
+</h2>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>
+
+广州旗舰店
+
+</h3>
+
+<p>
+
+打卡获得50积分
+
+</p >
+
+</div>
+
+<div class="card">
+
+<h3>
+
+上海旗舰店
+
+</h3>
+
+<p>
+
+领取限定徽章
+
+</p >
+
+</div>
+
+<div class="card">
+
+<h3>
+
+北京旗舰店
+
+</h3>
+
+<p>
+
+参与互动活动
+
+</p >
+
+</div>
+
+</div>
+
+</section>
+
+<!-- 会员中心 -->
+
+<section class="section" id="member">
+
+<h2 class="title">
+
+会员中心
+
+</h2>
+
+<div class="member">
+
+<div class="member-box">
+
+<h3>
+
+当前等级
+
+</h3>
+
+<br>
+
+<h1>
+
+潮流探索家
+
+</h1>
+
+<br>
+
+<p>
+
+距离下一等级还差 320 积分
+
+</p >
+
+</div>
+
+<div class="member-box">
+
+<h3>
+
+当前积分
+
+</h3>
+
+<br>
+
+<div class="points">
+
+2680
+
+</div>
+
+</div>
+
+</div>
+
+<br><br>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>
+
+积分商城
+
+</h3>
+
+<p>
+
+兑换优惠券与周边
+
+</p >
+
+<button class="btn primary"
+
+onclick="window.location.href='mall.html'">
+
+进入商城
+
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>
+
+会员权益
+
+</h3>
+
+<p>
+
+生日礼券、专属活动
+
+</p >
+
+<button class="btn primary"
+
+onclick="window.location.href='vip.html'">
+
+查看权益
+
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+<div class="footer">
+
+SANFU DIGITAL EXPERIENCE PLATFORM 2026
+
+</div>
+
+<!-- 底部导航 -->
+
+<div class="bottom-nav">
+
+<button onclick="scrollToSection('home')">
+
+首页
+
+</button>
+
+<button onclick="scrollToSection('category')">
+
+品类
+
+</button>
+
+<button onclick="scrollToSection('lab')">
+
+穿搭
+
+</button>
+
+<button onclick="scrollToSection('member')">
+
+会员
+
+</button>
+
+<button onclick="window.location.href='store.html'">
+
+门店
+
+</button>
+
+</div>
+
+<script>
+
+/* 星空 */
+
+const canvas=document.getElementById("bg");
+
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+
+canvas.height=window.innerHeight;
+
+let stars=[];
+
+for(let i=0;i<300;i++){
+
+stars.push({
+
+x:Math.random()*canvas.width,
+
+y:Math.random()*canvas.height,
+
+r:Math.random()*2,
+
+s:Math.random()*0.5
+
+});
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+stars.forEach(star=>{
+
+star.y+=star.s;
+
+if(star.y>canvas.height){
+
+star.y=0;
+
+star.x=Math.random()*canvas.width;
+
+}
+
+ctx.beginPath();
+
+ctx.arc(star.x,star.y,star.r,0,Math.PI*2);
+
+ctx.fillStyle="rgba(255,255,255,.8)";
+
+ctx.fill();
+
+});
+
+requestAnimationFrame(draw);
+
+}
+
+draw();
+
+function scrollToSection(id){
+
+document.getElementById(id).scrollIntoView({
+
+behavior:'smooth'
+
+});
+
+}
+
+</script>
+
+</body>
+
+</html>

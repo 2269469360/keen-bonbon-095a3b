@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SANFU - 会员权益</title>
+<style>
+/* 继承基础风格 */
+*{ margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei",sans-serif; }
+body{ background: linear-gradient(180deg, #020617 0%, #081122 50%, #030712 100%); color:white; overflow-x:hidden; min-height: 100vh; perspective: 1000px; }
+#bg{ position:fixed; left:0; top:0; width:100%; height:100%; z-index:-1; }
+
+/* 导航栏 */
+.nav{ position:fixed; top:0; left:0; width:100%; height:80px; display:flex; justify-content:space-between; align-items:center; padding:0 60px; backdrop-filter:blur(20px); background:rgba(255,255,255,.03); border-bottom:1px solid rgba(255,255,255,.08); z-index:999; }
+.logo{ font-size:28px; font-weight:bold; letter-spacing:4px; color:#7dd3fc; }
+.menu button{ background:none; border:1px solid rgba(255,255,255,.15); color:white; cursor:pointer; font-size:15px; transition:.3s; padding: 10px 20px; border-radius: 20px; }
+.menu button:hover{ background:rgba(255,255,255,.1); color:#38bdf8; }
+
+/* 页面布局 */
+.container{ padding: 120px 8% 50px; display: flex; flex-direction: column; align-items: center; }
+
+/* 3D 会员卡交互区 */
+.card-container { width: 400px; height: 240px; margin-bottom: 60px; perspective: 1000px; }
+.vip-card { 
+    width: 100%; height: 100%; border-radius: 20px; position: relative; 
+    background: linear-gradient(135deg, rgba(14,165,233,.4), rgba(139,92,246,.4));
+    backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,.2);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,.1);
+    transform-style: preserve-3d; transition: transform 0.1s ease-out;
+    padding: 30px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.vip-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    border-radius: 20px; background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.3) 25%, transparent 30%);
+    z-index: 2; pointer-events: none;
+}
+.vip-card h2 { transform: translateZ(30px); font-size: 28px; font-style: italic; letter-spacing: 2px; }
+.vip-card .card-info { transform: translateZ(40px); display: flex; justify-content: space-between; align-items: flex-end; }
+.vip-card .level { font-size: 20px; color: #7dd3fc; }
+.vip-card .number { font-family: monospace; font-size: 18px; letter-spacing: 3px; color: rgba(255,255,255,0.8); }
+
+/* 权益网格 */
+.grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:25px; width: 100%; max-width: 1200px; }
+.card{ background:rgba(255,255,255,.05); backdrop-filter:blur(15px); border:1px solid rgba(255,255,255,.08); border-radius:25px; padding:30px; transition:.4s; cursor:pointer; text-align: center; }
+.card:hover{ transform:translateY(-10px); box-shadow:0 20px 40px rgba(139,92,246,.2); border-color: #c084fc; background: rgba(139,92,246,.1); }
+.card .icon { font-size: 40px; margin-bottom: 15px; display: block; }
+.card h3{ margin-bottom:15px; font-size:22px; color: #fff; }
+.card p{ color:rgba(255,255,255,.6); line-height:1.6; font-size: 14px; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div class="nav">
+    <div class="logo">SANFU VIP</div>
+    <div class="menu"><button onclick="window.location.href='home.html'">返回主页</button></div>
+</div>
+
+<div class="container">
+    <div class="card-container">
+        <div class="vip-card" id="vipCard">
+            <h2>SANFU VIP黄俊东先生</h2>
+            <div class="card-info">
+                <div class="level">潮流探索家</div>
+                <div class="number">NO. 8848 2026 0001</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <span class="icon">🎁</span>
+            <h3>生日特权</h3>
+            <p>生日当月全场无门槛 8.5 折，赠送专属实体潮玩盲盒一份。</p >
+        </div>
+        <div class="card">
+            <span class="icon">🚀</span>
+            <h3>新品优先</h3>
+            <p>当季联名款提前 48 小时优先抢购，告别断码烦恼。</p >
+        </div>
+        <div class="card">
+            <span class="icon">🎧</span>
+            <h3>1v1 专属客服</h3>
+            <p>极速响应，专属售后通道，免排队极速退换货。</p >
+        </div>
+        <div class="card">
+            <span class="icon">🥂</span>
+            <h3>线下沙龙</h3>
+            <p>凭黑卡权益受邀参与品牌年度大秀及线下穿搭实验室派对。</p >
+        </div>
+    </div>
+</div>
+
+<script>
+// 星空背景动画
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+let stars=[];
+for(let i=0;i<300;i++){ stars.push({ x:Math.random()*canvas.width, y:Math.random()*canvas.height, r:Math.random()*2, s:Math.random()*0.5 }); }
+function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    stars.forEach(star=>{
+        star.y+=star.s;
+        if(star.y>canvas.height){ star.y=0; star.x=Math.random()*canvas.width; }
+        ctx.beginPath(); ctx.arc(star.x,star.y,star.r,0,Math.PI*2);
+        ctx.fillStyle="rgba(255,255,255,.8)"; ctx.fill();
+    });
+    requestAnimationFrame(draw);
+}
+draw();
+
+// 3D 会员卡跟随鼠标倾斜牛逼特效
+const cardContainer = document.querySelector('.card-container');
+const card = document.getElementById('vipCard');
+cardContainer.addEventListener('mousemove', (e) => {
+    const rect = cardContainer.getBoundingClientRect();
+    const x = e.clientX - rect.left; // 鼠标在容器内的X
+    const y = e.clientY - rect.top;  // 鼠标在容器内的Y
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateX = ((y - centerY) / centerY) * -15; // 上下倾斜角度
+    const rotateY = ((x - centerX) / centerX) * 15;  // 左右倾斜角度
+    card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+});
+cardContainer.addEventListener('mouseleave', () => {
+    card.style.transform = `rotateX(0deg) rotateY(0deg)`;
+    card.style.transition = `transform 0.5s ease-out`;
+});
+cardContainer.addEventListener('mouseenter', () => {
+    card.style.transition = `none`;
+});
+</script>
+</body>
+</html>
